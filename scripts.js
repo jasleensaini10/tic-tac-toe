@@ -259,8 +259,52 @@ async function startAsGuest() {
 // ---------------------------------------------------------------------
 // The game loop. myMark is 'X' (host) or 'O' (guest) 
 // ---------------------------------------------------------------------
+// Put a mark on the board array and show it in the matching cell
+// ---------------------------------------------------------------------
+function placeMark(board, index, mark) {
+    board[index] = mark;
+    setCell(index, mark);
+}
+
+// ---------------------------------------------------------------------
+// Show the end-of-game message from this player's point of view
+// ---------------------------------------------------------------------
+function showResult(winner, myMark) {
+    if (winner === 'draw') {
+        setLabel('game-over-lbl', "It's a draw!");
+    } else if (winner === myMark) {
+        setLabel('game-over-lbl', 'You win!');
+    } else {
+        setLabel('game-over-lbl', 'You lose.');
+    }
+}
+
+// ---------------------------------------------------------------------
+// The game loop. myMark is 'X' (host) or 'O' (guest)
+// ---------------------------------------------------------------------
 async function playGame(myMark) {
-    // your code
+    const board = [null, null, null, null, null, null, null, null, null];
+    let turn = 'X';
+    let moveNumber = 0;
+    setLabel('me-lbl', myMark);
+    setLabel('game-over-lbl', '');
+
+    while (checkWinner(board) === null) {
+        setLabel('next-lbl', turn);
+        if (turn === myMark) {
+            // My turn: wait for a click, then tell the opponent
+            const index = await waitForClick(board);
+            placeMark(board, index, myMark);
+            conn.send({ type: 'move', index, n: moveNumber });
+        } else {
+            // Opponent's turn: wait for their move message
+            const moveMessage = await waitForMessage(['move']);
+            placeMark(board, moveMessage.index, turn);
+        }
+        moveNumber++;
+        turn = turn === 'X' ? 'O' : 'X';
+    }
+    showResult(checkWinner(board), myMark);
 }
 
 
