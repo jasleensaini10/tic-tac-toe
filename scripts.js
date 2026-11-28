@@ -228,8 +228,8 @@ function waitForClick(board, timeoutMs) {
 }
 
 // ---------------------------------------------------------------------
-// Resolve with the next message whose type is in the `types` array
-// (or with null if timeoutMs passes first, once you add it).
+// Resolve with the next message whose type is in the `types` array,
+// or with null if timeoutMs passes first.
 // ---------------------------------------------------------------------
 function waitForMessage(types, timeoutMs) {
     return new Promise((resolve) => {
@@ -241,6 +241,7 @@ function waitForMessage(types, timeoutMs) {
             stop();
             resolve(msg);
         });
+        addTimeout(timeoutMs, stop, resolve);
     });
 }
 
