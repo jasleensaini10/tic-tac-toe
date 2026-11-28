@@ -198,6 +198,10 @@ function checkWinner(board) {
 function waitForClick(board) {
     return new Promise((resolve) => {
         const stop = onCellClick((index) => {
+            // Ignoring clicks on taken cells and waiting for another click
+            if (board[index] !== null) {
+                return;
+            }
             stop();
             resolve(index);
         });
