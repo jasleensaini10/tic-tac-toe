@@ -195,7 +195,25 @@ function checkWinner(board) {
 // You are given a starter version, but you need to modify it so that
 // it keeps waiting for another click if the clicked cell is not empty.
 // ---------------------------------------------------------------------
-function waitForClick(board) {
+// If a timeout was given, stop waiting and resolve with null once
+// timeoutMs has passed. (Does nothing if the promise already resolved.)
+// ---------------------------------------------------------------------
+function addTimeout(timeoutMs, stop, resolve) {
+    if (timeoutMs === undefined) {
+        return;
+    }
+    setTimeout(() => {
+        stop();
+        resolve(null);
+    }, timeoutMs);
+}
+
+// ---------------------------------------------------------------------
+// Wait for a click (as a Promise).
+// Resolve with the index of the next click on an empty cell,
+// or with null if timeoutMs passes first.
+// ---------------------------------------------------------------------
+function waitForClick(board, timeoutMs) {
     return new Promise((resolve) => {
         const stop = onCellClick((index) => {
             // Ignoring clicks on taken cells and waiting for another click
@@ -205,9 +223,9 @@ function waitForClick(board) {
             stop();
             resolve(index);
         });
+        addTimeout(timeoutMs, stop, resolve);
     });
 }
-
 
 // ---------------------------------------------------------------------
 // Resolve with the next message whose type is in the `types` array
