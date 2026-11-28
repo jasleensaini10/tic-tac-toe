@@ -264,11 +264,11 @@ async function startAsHost() {
 
 async function startAsGuest() {
     setLabel('game-over-lbl', 'Looking for a host...');
-    // Saying hello until a welcome addressed to this tab arrives
+    // Saying hello every second until a welcome addressed to this tab arrives
     let welcome = null;
     while (welcome === null || welcome.to !== conn.id) {
         conn.send({ type: 'hello' });
-        welcome = await waitForMessage(['welcome']);
+        welcome = await waitForMessage(['welcome'], 1000);
     }
     opponentId = welcome.from;
     playGame('O');
