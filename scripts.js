@@ -214,7 +214,16 @@ function waitForClick(board) {
 // (or with null if timeoutMs passes first, once you add it).
 // ---------------------------------------------------------------------
 function waitForMessage(types, timeoutMs) {
-    // your code
+    return new Promise((resolve) => {
+        const stop = conn.onMessage((msg) => {
+            // Ignoring messages of other types and waiting for the next one
+            if (!types.includes(msg.type)) {
+                return;
+            }
+            stop();
+            resolve(msg);
+        });
+    });
 }
 
 
