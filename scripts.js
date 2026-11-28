@@ -159,9 +159,33 @@ let opponentId = null;            // the other player's tab id
 // board should be a 9-element array representing each position
 // ('X', 'O' or null).
 // ---------------------------------------------------------------------
+// All 8 winning lines as board indices (rows, columns, diagonals)
+const WINNING_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+];
+
+// ---------------------------------------------------------------------
+// Return 'X', 'O', 'draw' or null (game not over yet) depending on the
+// state of the board.
+// board should be a 9-element array representing each position
+// ('X', 'O' or null).
+// ---------------------------------------------------------------------
 function checkWinner(board) {
-    // your code
-    return null;
+    for (let i = 0; i < WINNING_LINES.length; i++) {
+        const line = WINNING_LINES[i];
+        const mark = board[line[0]];
+        // A line wins when its first cell is filled and all 3 cells match
+        if (mark !== null && mark === board[line[1]] && mark === board[line[2]]) {
+            return mark;
+        }
+    }
+    // No winner: a full board is a draw, otherwise the game continues
+    if (board.includes(null)) {
+        return null;
+    }
+    return 'draw';
 }
 
 // ---------------------------------------------------------------------
