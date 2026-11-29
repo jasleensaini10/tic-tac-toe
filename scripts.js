@@ -310,9 +310,11 @@ async function playGame(myMark) {
 
     while (checkWinner(board) === null) {
         setLabel('next-lbl', turn);
+        const stopCountdown = startCountdown(TURN_TIME_MS);
         if (turn === myMark) {
             // My turn: wait for a click within the time limit
             const index = await waitForClick(board, TURN_TIME_MS);
+            stopCountdown();
             if (index === null) {
                 // Out of time: tell the opponent and end the game
                 conn.send({ type: 'forfeit' });
@@ -324,6 +326,7 @@ async function playGame(myMark) {
         } else {
             // Opponent's turn: extra second so their message can arrive
             const moveMessage = await waitForMessage(['move', 'forfeit'], TURN_TIME_MS + 1000);
+            stopCountdown();
             if (moveMessage === null || moveMessage.type === 'forfeit') {
                 setLabel('game-over-lbl', 'No move from your opponent in time. You win!');
                 return;
