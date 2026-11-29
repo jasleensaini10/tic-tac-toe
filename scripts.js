@@ -311,13 +311,23 @@ async function playGame(myMark) {
     while (checkWinner(board) === null) {
         setLabel('next-lbl', turn);
         if (turn === myMark) {
-            // My turn: wait for a click, then tell the opponent
-            const index = await waitForClick(board);
+            // My turn: wait for a click within the time limit
+            const index = await waitForClick(board, TURN_TIME_MS);
+            if (index === null) {
+                // Out of time: tell the opponent and end the game
+                conn.send({ type: 'forfeit' });
+                setLabel('game-over-lbl', 'You ran out of time. You lose.');
+                return;
+            }
             placeMark(board, index, myMark);
             conn.send({ type: 'move', index, n: moveNumber });
         } else {
-            // Opponent's turn: wait for their move message
-            const moveMessage = await waitForMessage(['move']);
+            // Opponent's turn: extra second so their message can arrive
+            const moveMessage = await waitForMessage(['move', 'forfeit'], TURN_TIME_MS + 1000);
+            if (moveMessage === null || moveMessage.type === 'forfeit') {
+                setLabel('game-over-lbl', 'No move from your opponent in time. You win!');
+                return;
+            }
             placeMark(board, moveMessage.index, turn);
         }
         moveNumber++;
