@@ -344,14 +344,14 @@ function startCountdown(ms) {
     const endTime = Date.now() + ms;
     const show = () => {
         const secondsLeft = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
-        // Add a line to put secondsLeft in timer-lbl
+        setLabel('timer-lbl', secondsLeft);
     };
     show();
     // This will call show every 0.25 seconds
     const interval = setInterval(show, 250);
     return () => {
-        // Stops the interval
+        // Stops the interval and clears the label
         clearInterval(interval);
-        // You write a line to clear timer-lbl
+        setLabel('timer-lbl', '');
     };
 }
